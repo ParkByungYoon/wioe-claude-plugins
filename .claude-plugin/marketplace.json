@@ -1,0 +1,13 @@
+{
+  "name": "wioe",
+  "owner": {"name": "위오이"},
+  "metadata": {"description": "위오이 전용 Claude 플러그인"},
+  "plugins": [
+    {
+      "name": "wioe-assistant",
+      "source": "./plugins/wioe-assistant",
+      "description": "위오이 매출·재고 비서: 발주서를 정리해 PC의 원장 엑셀에 쌓고, 매출·재고 대시보드를 갱신하고, 매출 질문에 답합니다.",
+      "version": "0.1.0"
+    }
+  ]
+}

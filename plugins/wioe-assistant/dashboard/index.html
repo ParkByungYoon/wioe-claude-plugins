@@ -1,0 +1,239 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.w-wrap{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.w-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.w-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:2px 0 0}
+.w-lede{margin:0;font-size:var(--cds-font-size-body)}
+.w-bar{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center}
+.w-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--color-border-line);padding-bottom:6px}
+.w-tab{border:none;background:none;color:var(--color-fg-muted);font:inherit;font-size:var(--cds-font-size-body);padding:6px 12px;border-radius:var(--cds-radius);cursor:pointer}
+.w-tab.is-on{background:var(--color-panel);color:var(--color-fg);box-shadow:inset 0 0 0 1px var(--color-border-line)}
+.w-btn{border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);font:inherit;font-size:var(--cds-font-size-caption);padding:6px 12px;border-radius:var(--cds-radius);cursor:pointer}
+.w-btn:hover{border-color:var(--color-fg-muted)}
+.w-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--cds-gap-md)}
+.w-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.w-k{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 4px}
+.w-v{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;margin:0;white-space:nowrap}
+.w-n{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:4px 0 0}
+.w-h{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-sm)}
+.w-sec{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.w-row{display:flex;justify-content:space-between;align-items:center;gap:var(--cds-gap-sm);flex-wrap:wrap}
+.w-chart{position:relative;min-height:220px;width:100%}
+.w-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:2}
+.w-chart text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.w-tw{overflow-x:auto;max-height:560px;overflow-y:auto}
+.w-t{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.w-t th{position:sticky;top:0;background:var(--color-panel);text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.w-t td{padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.w-t td.r,.w-t th.r{text-align:right}
+.w-t tr.is-total td{font-weight:var(--cds-font-weight-medium)}
+.w-ach{display:grid;grid-template-columns:110px 1fr 150px;gap:8px;align-items:center;font-size:var(--cds-font-size-caption);margin:5px 0}
+.w-track{height:10px;background:var(--cds-chart-grid);border-radius:4px;overflow:hidden}
+.w-fill{height:100%;border-radius:4px}
+.w-alert{border:1px solid var(--color-warn);border-radius:var(--cds-radius);padding:var(--cds-pad-md) var(--cds-pad-lg);display:flex;justify-content:space-between;align-items:center;gap:var(--cds-gap-sm);flex-wrap:wrap}
+.w-ok{color:var(--color-ok)}.w-bad{color:var(--color-bad)}.w-warn{color:var(--color-warn)}
+.w-muted{color:var(--color-fg-muted)}
+.w-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-sm);align-items:end}
+.w-form label{display:flex;flex-direction:column;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.w-form input{font:inherit;font-size:var(--cds-font-size-body);padding:6px 8px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg);min-width:0}
+.w-msg{font-size:var(--cds-font-size-caption);margin:6px 0 0}
+.w-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0;line-height:1.6}
+.w-x{border:none;background:none;color:var(--color-fg-muted);cursor:pointer;font:inherit}
+@media print{.w-tabs,.w-btn,.w-form{display:none}.w-sec{break-before:page}.w-tw{max-height:none;overflow:visible}}
+</style>
+<div class="w-wrap">
+  <header>
+    <div class="w-row">
+      <div>
+        <h1 class="w-title" id="title">위오이 매출·재고 대시보드</h1>
+        <p class="w-sub">원장 기준 · 금액: 기록된 주문금액 (매출 금액 기준 확정 전) · 마지막 업로드 <span data-draw="last_import" data-source="imports" data-field="일시" data-row="0" class="dash-skeleton">—</span></p>
+      </div>
+      <div class="w-bar">
+        <label class="w-muted" for="month-sel" style="font-size:var(--cds-font-size-caption)">기준 월</label>
+        <select class="dash-select" id="month-sel" data-draw="month_sel" data-source="months" aria-label="기준 월"></select>
+        <button class="w-btn" data-export="all" type="button">전체 데이터 엑셀로 받기</button>
+      </div>
+    </div>
+    <p class="w-lede" id="lede"><span data-draw="lede_month">—</span> 주문금액은 <b data-draw="lede_amt" data-source="month_channels" data-where="목표그룹=전체" data-field="주문금액">—</b>원으로, 목표의 <b data-draw="lede_rate" data-source="month_channels" data-where="목표그룹=전체" data-field="달성률(%)">—</b>%를 달성했어요.</p>
+    <p class="w-msg w-bad" id="export-fail" hidden>엑셀 파일을 만들지 못했어요. 잠시 후 다시 시도해주세요.</p>
+    <p class="w-msg w-muted" id="export-wait" hidden>데이터를 불러오는 중이에요. 잠시 후 다시 눌러주세요.</p>
+  </header>
+
+  <nav class="w-tabs" role="tablist" aria-label="대시보드 탭">
+    <button class="w-tab is-on" role="tab" type="button" data-tab="home" aria-selected="true">홈</button>
+    <button class="w-tab" role="tab" type="button" data-tab="trend" aria-selected="false">매출 추이</button>
+    <button class="w-tab" role="tab" type="button" data-tab="channels" aria-selected="false">채널·정산</button>
+    <button class="w-tab" role="tab" type="button" data-tab="products" aria-selected="false">상품·재고</button>
+    <button class="w-tab" role="tab" type="button" data-tab="inputs" aria-selected="false">입력</button>
+    <button class="w-tab" role="tab" type="button" data-tab="checks" aria-selected="false">데이터 점검</button>
+  </nav>
+
+  <section class="w-sec" id="home" data-sec>
+    <div class="w-alert" id="home-alert">
+      <span><b>확인 필요 <span data-draw="check_count" data-source="check_summary" data-row="0" data-field="건수">—</span>건</b> <span class="w-muted">— 상품명 표기, 시즌 시트 차이, MD PLAN 실적 차이 등</span></span>
+      <button class="w-btn" type="button" data-goto="checks">데이터 점검 보기</button>
+    </div>
+    <div class="w-grid" id="home-kpis">
+      <div class="w-card" id="kpi-amt"><p class="w-k">월 누적 주문금액</p><p class="w-v"><span data-draw="kpi_amt" data-source="month_channels" data-where="목표그룹=전체" data-field="주문금액" class="dash-skeleton">—</span>원</p><p class="w-n">목표 <span data-draw="kpi_target" data-source="month_channels" data-where="목표그룹=전체" data-field="목표">—</span>원</p></div>
+      <div class="w-card" id="kpi-rate"><p class="w-k">목표 달성률</p><p class="w-v"><span data-draw="kpi_rate" data-source="month_channels" data-where="목표그룹=전체" data-field="달성률(%)" class="dash-skeleton">—</span>%</p><p class="w-n">기준일 <span data-draw="kpi_asof" data-source="month_channels" data-where="목표그룹=전체" data-field="기준일">—</span></p></div>
+      <div class="w-card" id="kpi-pace"><p class="w-k">목표까지 남은 하루 평균</p><p class="w-v"><span data-draw="kpi_pace" data-source="month_channels" data-where="목표그룹=전체" data-field="필요일평균" class="dash-skeleton">—</span>원</p><p class="w-n">남은 <span data-draw="kpi_remain" data-source="month_channels" data-where="목표그룹=전체" data-field="남은일수">—</span>일 동안 하루에 팔아야 할 금액</p></div>
+      <div class="w-card" id="kpi-net"><p class="w-k">순매출 (취소·반품 차감)</p><p class="w-v"><span data-draw="kpi_net" data-source="month_channels" data-where="목표그룹=전체" data-field="순매출" class="dash-skeleton">—</span>원</p><p class="w-n">취소 <span data-draw="kpi_cancel" data-source="month_channels" data-where="목표그룹=전체" data-field="취소금액">—</span>원 · 반품 <span data-draw="kpi_return" data-source="month_channels" data-where="목표그룹=전체" data-field="반품금액">—</span>원</p></div>
+      <div class="w-card" id="kpi-day"><p class="w-k">최근 기록일 주문금액</p><p class="w-v"><span data-draw="kpi_day" data-source="latest_day" data-where="구분=최근 기록일" data-field="금액" class="dash-skeleton">—</span>원</p><p class="w-n"><span data-draw="kpi_day_date" data-source="latest_day" data-where="구분=최근 기록일" data-field="일자">—</span> · 전주 같은 요일 대비 <span data-draw="kpi_day_chg" data-source="latest_day" data-where="구분=최근 기록일" data-field="전주 대비(%)">—</span>%</p></div>
+    </div>
+    <div class="w-card" id="home-daily">
+      <h2 class="w-h">일별 주문금액</h2>
+      <div class="w-chart" data-draw="daily_chart" data-source="daily"></div>
+    </div>
+    <div class="w-card" id="home-ach">
+      <h2 class="w-h">판매처별 목표 달성률</h2>
+      <p class="w-note">공홈/국내 = 자사몰 + ZVZO. 목표가 없는 판매처는 금액만 보여요.</p>
+      <div data-draw="ach_bars" data-source="month_channels"></div>
+    </div>
+  </section>
+
+  <section class="w-sec" id="trend" data-sec hidden>
+    <div class="w-row">
+      <div class="w-bar">
+        <select class="dash-select" id="gran-sel" aria-label="단위">
+          <option value="월">월별</option><option value="주">주별 (최근 26주)</option><option value="일">일별 (최근 60일)</option>
+        </select>
+        <select class="dash-select" id="ch-sel" data-draw="ch_sel" data-source="channels" aria-label="판매처"></select>
+      </div>
+      <button class="w-btn" data-export="trend" type="button">엑셀로 받기</button>
+    </div>
+    <div class="w-card" id="trend-chart-card">
+      <h2 class="w-h">기간별 주문금액</h2>
+      <div class="w-chart" data-draw="trend_chart" data-source="trend"></div>
+    </div>
+    <div class="w-card" id="trend-table-card">
+      <h2 class="w-h">기간별 표</h2>
+      <div class="w-tw"><table class="w-t" data-source="trend" data-row-key="기간"><thead><tr><th data-field="기간">기간</th><th data-field="시작일">시작일</th><th class="r" data-field="수량">수량</th><th class="r" data-field="금액">주문금액</th></tr></thead><tbody data-draw="trend_table"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="w-sec" id="channels" data-sec hidden>
+    <div class="w-row"><h2 class="w-h" style="margin:0">판매처별 실적과 예상 정산</h2><button class="w-btn" data-export="channels" type="button">엑셀로 받기</button></div>
+    <div class="w-card" id="ch-table-card">
+      <div class="w-tw"><table class="w-t" data-source="month_channels" data-row-key="목표그룹"><thead><tr>
+        <th data-field="목표그룹">판매처</th><th class="r" data-field="주문금액">주문금액</th><th class="r" data-field="주문수량">수량</th><th class="r" data-field="취소금액">취소</th><th class="r" data-field="반품금액">반품</th><th class="r" data-field="순매출">순매출</th><th class="r" data-field="목표">목표</th><th class="r" data-field="달성률(%)">달성률(%)</th><th class="r" data-field="수수료율(%)">수수료(%)</th><th class="r" data-field="예상정산액">예상 정산액</th><th data-field="정산주기">정산 주기</th><th data-field="입금예정">입금 예정</th>
+      </tr></thead><tbody data-draw="ch_table"></tbody></table></div>
+      <p class="w-note" style="margin-top:8px">수수료율·정산 주기는 MD PLAN 값이고, 그 달에 값이 없으면 가장 최근 달의 값을 씁니다. 실제 정산액은 쿠폰 부담·광고비에 따라 달라질 수 있어요.</p>
+    </div>
+    <div class="w-card" id="gm-card">
+      <h2 class="w-h">최근 12개월 판매처별 주문금액</h2>
+      <div class="w-tw"><table class="w-t" data-source="group_month" data-row-key="목표그룹"><thead><tr data-draw="gm_head"></tr></thead><tbody data-draw="gm_body"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="w-sec" id="products" data-sec hidden>
+    <div class="w-row">
+      <div class="w-bar">
+        <select class="dash-select" id="season-sel" data-draw="season_sel" data-source="seasons" aria-label="시즌"></select>
+        <input id="q" type="search" placeholder="상품명 검색" aria-label="상품명 검색" style="font:inherit;padding:6px 8px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg)">
+        <label class="w-muted" style="font-size:var(--cds-font-size-caption)"><input type="checkbox" id="low-only"> 재고 <span data-draw="low_n">—</span>개 이하만</label>
+      </div>
+      <button class="w-btn" data-export="products" type="button">엑셀로 받기</button>
+    </div>
+    <div class="w-grid" id="inv-kpis">
+      <div class="w-card"><p class="w-k">보이는 상품 수</p><p class="w-v"><span data-draw="inv_n" data-source="inv_summary" data-row="0" data-field="상품수">—</span>개</p></div>
+      <div class="w-card"><p class="w-k">현재고 합계</p><p class="w-v"><span data-draw="inv_stock" data-source="inv_summary" data-row="0" data-field="현재고합계">—</span>개</p></div>
+      <div class="w-card"><p class="w-k">재고 부족 상품</p><p class="w-v"><span data-draw="inv_low" data-source="inv_summary" data-row="0" data-field="부족상품수">—</span>개</p><p class="w-n">현재고 <span data-draw="low_n2">—</span>개 이하</p></div>
+    </div>
+    <div class="w-card" id="inv-card">
+      <h2 class="w-h">상품별 재고</h2>
+      <p class="w-note">현재고 = 총입고 − 판매 + 반품 + 취소 − 협찬. 판매·반품·취소는 매출 기록에서 직접 셉니다. 기존 시즌 시트와 다른 상품은 '시트와 차이'에 표시돼요.</p>
+      <div class="w-tw"><table class="w-t" data-source="inv_view" data-row-key="상품명"><thead><tr>
+        <th data-field="상품명">상품명</th><th data-field="시즌">시즌</th><th class="r" data-field="판매가">판매가</th><th class="r" data-field="원가">원가</th><th class="r" data-field="마크업">마크업</th><th data-field="입고차수">입고 차수</th><th class="r" data-field="총입고">총입고</th><th class="r" data-field="판매">판매</th><th class="r" data-field="반품">반품</th><th class="r" data-field="취소">취소</th><th class="r" data-field="협찬">협찬</th><th class="r" data-field="현재고">현재고</th><th class="r" data-field="소진율(%)">소진율(%)</th><th class="r" data-field="반품률(%)">반품률(%)</th><th class="r" data-field="시트와 차이">시트와 차이</th>
+      </tr></thead><tbody data-draw="inv_table"></tbody></table></div>
+    </div>
+    <div class="w-card" id="top-card">
+      <h2 class="w-h"><span data-draw="top_month">—</span> 상품 순위</h2>
+      <div class="w-tw"><table class="w-t" data-source="month_products" data-row-key="상품명"><thead><tr><th data-field="순위">순위</th><th data-field="상품명">상품명</th><th class="r" data-field="수량">수량</th><th class="r" data-field="금액">주문금액</th><th class="r" data-field="비중(%)">비중(%)</th></tr></thead><tbody data-draw="top_table"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="w-sec" id="inputs" data-sec hidden>
+    <p class="w-note">여기서 저장한 값은 바로 대시보드 숫자에 반영되고, 다음 발주서 정리나 대시보드 갱신 때 원장 엑셀로 옮겨져요. 원장 엑셀의 월목표·입고·협찬 시트에 직접 입력해도 됩니다. 저장하려면 이 대시보드의 편집 권한이 필요해요.</p>
+    <div class="w-card" id="form-target">
+      <h2 class="w-h">월 목표 입력</h2>
+      <p class="w-note">같은 달·판매처를 다시 입력하면 새 값으로 바뀝니다. 2026년 1~11월은 MD PLAN 엑셀 값이 원장에 들어가 있어요.</p>
+      <form class="w-form" id="f-target" style="margin-top:8px">
+        <label>년월<input name="ym" type="month" required></label>
+        <label>판매처<select class="dash-select" name="group" required>
+          <option value="">선택</option><option>공홈/국내</option><option>w컨셉</option><option>29CM</option><option>지그재그</option><option>무신사</option><option>퀸잇</option><option>바바더닷컴</option><option>더현대닷컴</option><option>시야쥬</option><option>하고</option><option>수주회</option><option>무신사테라스</option>
+        </select></label>
+        <label>목표 금액(원)<input name="target" type="number" min="0" step="1" required></label>
+        <label>수수료율(%)<input name="fee" type="number" min="0" max="100" step="0.1"></label>
+        <label>정산 주기<select class="dash-select" name="cycle"><option value="">미정</option><option>익월 10일</option><option>3일 마다</option></select></label>
+        <button class="w-btn" type="submit">저장</button>
+      </form>
+      <p class="w-msg w-ok" data-msg="f-target-ok" hidden>저장했어요.</p>
+      <p class="w-msg w-bad" data-msg="f-target-bad" hidden>년월, 판매처, 목표 금액을 입력해주세요.</p>
+      <p class="w-msg w-bad" data-msg="f-target-fail" hidden>저장되지 않았어요. 이 대시보드의 편집 권한이 필요해요.</p>
+      <h3 class="w-k" style="margin-top:12px">월 목표 전체</h3>
+      <div class="w-tw" style="max-height:300px"><table class="w-t" data-source="targets_all" data-row-key="키"><thead><tr><th data-field="년월">년월</th><th data-field="목표그룹">판매처</th><th class="r" data-field="목표">목표</th><th class="r" data-field="수수료율">수수료율</th><th data-field="정산주기">정산 주기</th><th data-field="출처">출처</th></tr></thead><tbody data-draw="targets_table"></tbody></table></div>
+    </div>
+    <div class="w-card" id="form-stock">
+      <h2 class="w-h">입고 입력</h2>
+      <p class="w-note">새 상품이면 판매가와 원가도 함께 입력해주세요. 상품명은 '상품명_색상_사이즈' 형식이에요 (예: Rinda Fur Half Coat_Ivory_FREE).</p>
+      <form class="w-form" id="f-stock" style="margin-top:8px">
+        <label>입고일<input name="date" type="date" required></label>
+        <label>상품명<input name="product" list="prod-list" required></label>
+        <label>시즌<input name="season" list="season-list" placeholder="26 Winter"></label>
+        <label>차수<input name="round" placeholder="2차"></label>
+        <label>수량<input name="qty" type="number" step="1" required></label>
+        <label>판매가(새 상품)<input name="price" type="number" min="0" step="1"></label>
+        <label>원가(새 상품)<input name="cost" type="number" min="0" step="1"></label>
+        <button class="w-btn" type="submit">저장</button>
+      </form>
+      <datalist id="prod-list" data-draw="prod_list" data-source="inventory"></datalist>
+      <datalist id="season-list" data-draw="season_list" data-source="seasons"></datalist>
+      <p class="w-msg w-ok" data-msg="f-stock-ok" hidden>저장했어요.</p>
+      <p class="w-msg w-bad" data-msg="f-stock-bad" hidden>입고일, 상품명, 수량을 입력해주세요.</p>
+      <p class="w-msg w-bad" data-msg="f-stock-fail" hidden>저장되지 않았어요. 이 대시보드의 편집 권한이 필요해요.</p>
+      <h3 class="w-k" style="margin-top:12px">원장에 아직 옮기지 않은 입고 입력</h3>
+      <div class="w-tw" style="max-height:300px"><table class="w-t" data-source="stock_new" data-row-key="id"><thead><tr><th data-field="입고일">입고일</th><th data-field="상품명">상품명</th><th data-field="시즌">시즌</th><th data-field="차수">차수</th><th class="r" data-field="수량">수량</th><th class="r" data-field="판매가">판매가</th><th class="r" data-field="원가">원가</th><th data-field="입력시각">입력시각</th><th></th></tr></thead><tbody data-draw="stock_table"></tbody></table></div>
+    </div>
+    <div class="w-card" id="form-sponsor">
+      <h2 class="w-h">협찬 입력</h2>
+      <form class="w-form" id="f-sponsor" style="margin-top:8px">
+        <label>일자<input name="date" type="date" required></label>
+        <label>상품명<input name="product" list="prod-list" required></label>
+        <label>수량<input name="qty" type="number" step="1" required></label>
+        <label>메모<input name="memo" placeholder="인플루언서, 촬영 등"></label>
+        <button class="w-btn" type="submit">저장</button>
+      </form>
+      <p class="w-msg w-ok" data-msg="f-sponsor-ok" hidden>저장했어요.</p>
+      <p class="w-msg w-bad" data-msg="f-sponsor-bad" hidden>일자, 상품명, 수량을 입력해주세요.</p>
+      <p class="w-msg w-bad" data-msg="f-sponsor-fail" hidden>저장되지 않았어요. 이 대시보드의 편집 권한이 필요해요.</p>
+      <h3 class="w-k" style="margin-top:12px">원장에 아직 옮기지 않은 협찬 입력</h3>
+      <div class="w-tw" style="max-height:300px"><table class="w-t" data-source="sponsor_new" data-row-key="id"><thead><tr><th data-field="일자">일자</th><th data-field="상품명">상품명</th><th class="r" data-field="수량">수량</th><th data-field="메모">메모</th><th data-field="입력시각">입력시각</th><th></th></tr></thead><tbody data-draw="sponsor_table"></tbody></table></div>
+    </div>
+    <p class="w-msg w-bad" id="del-fail" hidden>삭제되지 않았어요. 이 대시보드의 편집 권한이 필요해요.</p>
+    <div class="w-row"><span></span><button class="w-btn" data-export="inputs" type="button">입력 내역 엑셀로 받기</button></div>
+  </section>
+
+  <section class="w-sec" id="checks" data-sec hidden>
+    <div class="w-row">
+      <div class="w-bar"><select class="dash-select" id="chk-sel" data-draw="chk_sel" data-source="checks" aria-label="점검 구분"></select></div>
+      <button class="w-btn" data-export="checks" type="button">엑셀로 받기</button>
+    </div>
+    <div class="w-card" id="basis-card">
+      <h2 class="w-h">매출 금액 기준 (확정 필요)</h2>
+      <p class="w-note">지금 매출 기록은 판매처마다 금액 기준이 달라요. W컨셉은 쿠폰 적용 전 금액, 무신사·퀸잇은 쿠폰 적용 후 결제액, 지그재그는 쿠폰 건만 실결제액으로 고쳐 넣었고, 29CM은 쿠폰 적용 전 금액이에요. 대표님이 기준을 정하면 과거 기록까지 같은 기준으로 다시 계산합니다.</p>
+    </div>
+    <div class="w-card" id="chk-card">
+      <h2 class="w-h">확인 필요 항목</h2>
+      <div class="w-tw"><table class="w-t" data-source="checks" data-row-key="번호"><thead><tr><th data-field="번호">번호</th><th data-field="구분">구분</th><th data-field="대상">대상</th><th data-field="내용">내용</th><th class="r" data-field="건수">건수</th></tr></thead><tbody data-draw="chk_table"></tbody></table></div>
+    </div>
+    <div class="w-card" id="imp-card">
+      <h2 class="w-h">업로드 기록</h2>
+      <div class="w-tw"><table class="w-t" data-source="imports" data-row-key="일시"><thead><tr><th data-field="일시">일시</th><th data-field="작업">작업</th><th data-field="파일">파일</th><th class="r" data-field="매출">매출</th><th class="r" data-field="반품">반품</th><th class="r" data-field="취소">취소</th><th class="r" data-field="확인 필요">확인 필요</th><th data-field="메모">메모</th></tr></thead><tbody data-draw="imp_table"></tbody></table></div>
+    </div>
+  </section>
+</div>
+<script src="calc.js"></script>
+<script src="xlsx.js"></script>
+<script src="draw.js"></script>
+<script src="ui.js"></script>
