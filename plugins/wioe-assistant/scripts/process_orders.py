@@ -28,7 +28,7 @@ import pandas as pd
 warnings.filterwarnings('ignore', category=UserWarning, module='openpyxl')
 
 sys.path.insert(0, str(Path(__file__).parent))
-from wioe_common import SIZES, clean, ledger_frames, order_key, read_settings, to_date  # noqa: E402
+from wioe_common import EXIT_LOCKED, LOCKED_MSG, SIZES, clean, excel_open, ledger_frames, order_key, read_settings, to_date, to_num  # noqa: E402
 
 STOP_WORDS = ('취소', '환불', '반품')
 WARN_WORDS = ('교환',)
@@ -136,6 +136,9 @@ def main():
     ap.add_argument('--files', nargs='+', required=True)
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
+    if excel_open(a.ledger):
+        print(LOCKED_MSG)
+        sys.exit(EXIT_LOCKED)
     settings = read_settings(a.ledger)
     L = ledger_frames(a.ledger)
     sales = L['매출']

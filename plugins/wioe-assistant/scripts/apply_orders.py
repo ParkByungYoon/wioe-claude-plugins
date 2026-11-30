@@ -23,7 +23,7 @@ from pathlib import Path
 import openpyxl
 
 sys.path.insert(0, str(Path(__file__).parent))
-from wioe_common import append_rows, backup, now_str, to_date, week_label  # noqa: E402
+from wioe_common import append_rows, backup, guard, now_str, to_date, week_label  # noqa: E402
 
 
 def main():
@@ -33,8 +33,7 @@ def main():
     a = ap.parse_args()
     review = json.loads(Path(a.review).read_text(encoding='utf-8'))
     ledger = Path(review['원장'])
-    if hashlib.sha256(ledger.read_bytes()).hexdigest() != review['원장 해시']:
-        sys.exit('확인 목록을 만든 뒤 원장이 바뀌었습니다. process_orders.py를 다시 실행해 새 확인 목록을 만드세요. (원장은 그대로)')
+    guard(ledger, review['원장 해시'])  # 엑셀에서 열려 있거나 확인 목록 뒤에 바뀌었으면 멈춤 → process_orders.py부터 다시
     dec = json.loads(Path(a.decisions).read_text(encoding='utf-8')).get('결정', {}) if a.decisions else {}
     today = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date()
 
@@ -82,7 +81,7 @@ def main():
     flagged = sum(1 for it in review['items'] if it['구분'] == 'flag')
     files = ', '.join(f['파일'] for f in review['파일'])
     append_rows(wb, '업로드기록', [{'일시': now_str(), '작업': '발주서 정리', '파일': files, '매출': len(add), '반품': len(ret), '취소': len(canc),
-                                  '확인 필요': flagged, '제외': len(skipped), '메모': (f'보류 {len(held)}건' if held else '')}])
+                                  '확인 필요': flagged, '제외': len(skipped), '메모': (f'보류 {len(held)}건 · ' if held else '') + f'백업 {bk.name}'}])
     wb.save(ledger)
     print(f'원장에 반영했습니다: {ledger}')
     print(f'백업: {bk}')

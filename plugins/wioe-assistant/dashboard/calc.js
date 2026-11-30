@@ -4,17 +4,12 @@ window.W.num = (v, d = 0) => (v === null || v === undefined || isNaN(v)) ? '—'
 window.W.LOW = 3;
 
 dash.calc('targets_all', {
-  title: '월 목표 (MD PLAN + 대시보드 입력)',
-  description: 'MD PLAN 엑셀의 목표에, 대시보드에서 입력한 목표를 덮어씁니다. 같은 달·판매처는 가장 나중에 입력한 값이 쓰입니다.',
-  inputs: ['targets_hist', 'targets_new'],
-  fn: (hist, added) => {
+  title: '월 목표 (원장)',
+  description: '원장 월목표 시트. 같은 달·판매처가 여러 줄이면 아래 줄이 쓰입니다.',
+  inputs: ['targets_hist'],
+  fn: (hist) => {
     const m = new Map();
-    for (const r of hist) m.set(r['년월'] + '|' + r['목표그룹'], { 년월: r['년월'], 목표그룹: r['목표그룹'], 목표: Number(r['목표']), 수수료율: r['수수료율'] == null ? null : Number(r['수수료율']), 정산주기: r['정산주기'] || '', 출처: 'MD PLAN' });
-    const a = [...added].sort((x, y) => String(x['입력시각'] || '').localeCompare(String(y['입력시각'] || '')));
-    for (const r of a) {
-      if (!r['년월'] || !r['목표그룹'] || r['원장반영']) continue;
-      m.set(r['년월'] + '|' + r['목표그룹'], { 년월: r['년월'], 목표그룹: r['목표그룹'], 목표: Number(r['목표']), 수수료율: r['수수료율'] === '' || r['수수료율'] == null ? null : Number(r['수수료율']), 정산주기: r['정산주기'] || '', 출처: '대시보드 입력' });
-    }
+    for (const r of hist) m.set(r['년월'] + '|' + r['목표그룹'], { 년월: r['년월'], 목표그룹: r['목표그룹'], 목표: Number(r['목표']), 수수료율: r['수수료율'] == null ? null : Number(r['수수료율']), 정산주기: r['정산주기'] || '', 출처: r['출처'] || '원장' });
     return [...m.values()].map((r) => ({ 키: r['년월'] + '|' + r['목표그룹'], ...r })).sort((x, y) => y['년월'].localeCompare(x['년월']) || y['목표'] - x['목표']);
   },
 });
@@ -173,10 +168,10 @@ dash.calc('group_month', {
 
 dash.calc('seasons', {
   title: '시즌 목록',
-  inputs: ['stock_hist', 'stock_new'],
-  fn: (hist, added) => {
+  inputs: ['stock_hist'],
+  fn: (hist) => {
     const s = [];
-    for (const r of [...hist, ...added.filter((x) => !x['원장반영'])]) if (r['시즌'] && !s.includes(r['시즌'])) s.push(r['시즌']);
+    for (const r of hist) if (r['시즌'] && !s.includes(r['시즌'])) s.push(r['시즌']);
     return s.reverse().map((x) => ({ 시즌: x }));
   },
 });
@@ -184,20 +179,13 @@ dash.calc('seasons', {
 dash.calc('inventory', {
   title: '상품별 재고',
   description: '현재고 = 총입고 − 판매 + 반품 + 취소 − 협찬 (기존 판매데이터.xlsx 시즌 시트와 같은 식). 판매·반품·취소는 매출 기록 전체에서 상품명으로 셉니다. 소진율 = 1 − 현재고 ÷ 총입고, 반품률 = 반품 ÷ 판매, 마크업 = 판매가 ÷ 원가 ÷ 1.1.',
-  inputs: ['stock_hist', 'stock_new', 'sponsor_hist', 'sponsor_new', 'sales', 'cancels', 'returns', 'products', 'season_sheet'],
-  fn: (stockHist, stockNew, sponsorHist, sponsorNew, sales, cancels, returns, products, seasonSheet) => {
+  inputs: ['stock_hist', 'sponsor_hist', 'sales', 'cancels', 'returns', 'products', 'season_sheet'],
+  fn: (stockHist, sponsorHist, sales, cancels, returns, products, seasonSheet) => {
     const p = new Map();
     const get = (name) => { if (!p.has(name)) p.set(name, { 상품명: name, 시즌: '', 판매가: null, 원가: null, 입고: 0, 차수: [], 판매: 0, 판매금액: 0, 반품: 0, 취소: 0, 협찬: 0, 시트판매: null }); return p.get(name); };
     for (const r of products) { const x = get(r['상품명']); x.시즌 = r['시즌']; x.판매가 = r['판매가']; x.원가 = r['원가']; }
     for (const r of stockHist) { const x = get(r['상품명']); x.입고 += Number(r['수량']); x.차수.push(`${r['차수']} ${r['수량']}`); if (!x.시즌) x.시즌 = r['시즌']; }
-    for (const r of stockNew) {
-      if (!r['상품명'] || r['원장반영']) continue;
-      const x = get(r['상품명']); x.입고 += Number(r['수량'] || 0); x.차수.push(`${r['차수'] || '추가'} ${r['수량']}`);
-      if (r['시즌']) x.시즌 = r['시즌'];
-      if (r['판매가'] !== '' && r['판매가'] != null) x.판매가 = Number(r['판매가']);
-      if (r['원가'] !== '' && r['원가'] != null) x.원가 = Number(r['원가']);
-    }
-    for (const r of [...sponsorHist, ...sponsorNew.filter((x) => !x['원장반영'])]) if (r['상품명']) get(r['상품명']).협찬 += Number(r['수량'] || 0);
+    for (const r of sponsorHist) if (r['상품명']) get(r['상품명']).협찬 += Number(r['수량'] || 0);
     for (const r of sales) if (p.has(r['상품명'])) { const x = p.get(r['상품명']); x.판매 += Number(r['수량']); x.판매금액 += Number(r['금액']); }
     for (const r of cancels) if (p.has(r['상품명'])) p.get(r['상품명']).취소 += Number(r['수량']);
     for (const r of returns) if (p.has(r['상품명'])) p.get(r['상품명']).반품 += Number(r['수량']);
@@ -235,11 +223,11 @@ dash.calc('month_products', {
 dash.calc('checks', {
   title: '데이터 점검 목록',
   description: '매출 기록·상품 목록·시즌 시트·MD PLAN을 서로 대조해 확인이 필요한 항목을 찾습니다.',
-  inputs: ['sales', 'products', 'stock_new', 'targets_hist', 'inventory'],
-  fn: (sales, products, stockNew, targetsHist, inventory) => {
+  inputs: ['sales', 'products', 'stock_hist', 'targets_hist', 'inventory'],
+  fn: (sales, products, stockHist, targetsHist, inventory) => {
     const out = [];
     const add = (구분, 대상, 내용, 건수) => out.push({ 번호: out.length + 1, 구분, 대상, 내용, 건수 });
-    const known = new Set([...products.map((r) => r['상품명']), ...stockNew.map((r) => r['상품명'])]);
+    const known = new Set([...products.map((r) => r['상품명']), ...stockHist.map((r) => r['상품명'])]);
     const cnt = new Map();
     for (const r of sales) cnt.set(r['상품명'], (cnt.get(r['상품명']) || 0) + 1);
     const SIZES = new Set(['FREE', 'S', 'M', 'L', 'XS', 'XL']);

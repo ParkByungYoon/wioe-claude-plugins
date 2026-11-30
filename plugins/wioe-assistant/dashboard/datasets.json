@@ -2,7 +2,7 @@
  "dash/meta": {
   "title": "위오이 매출·재고 대시보드",
   "lang": "ko",
-  "pluginVersion": "0.1.0"
+  "pluginVersion": "0.2.0"
  },
  "dash/params": {
   "month": "",
@@ -46,7 +46,7 @@
   },
   "targets_hist": {
    "title": "월 목표 (원장)",
-   "description": "원장 월목표 시트. 2026년 1~11월은 MD PLAN 값.",
+   "description": "원장 월목표 시트. 2026년 1~11월은 MD PLAN 값, 이후는 대화나 엑셀로 입력한 값.",
    "schedule": "발주서 정리·대시보드 갱신 때 원장에서 다시 만듦"
   },
   "season_sheet": {
@@ -60,28 +60,16 @@
    "schedule": "발주서 정리·대시보드 갱신 때 원장에서 다시 만듦"
   }
  },
- "stores": {
-  "targets_new": {
-   "title": "대시보드에서 입력한 월 목표",
-   "description": "입력 탭에서 저장한 월 목표. 원장으로 옮기면 원장반영 표시가 붙음.",
-   "path": "data/team/targets"
-  },
-  "stock_new": {
-   "title": "대시보드에서 입력한 입고",
-   "description": "입력 탭에서 저장한 입고. 원장으로 옮기면 원장반영 표시가 붙음.",
-   "path": "data/team/stock_in"
-  },
-  "sponsor_new": {
-   "title": "대시보드에서 입력한 협찬",
-   "description": "입력 탭에서 저장한 협찬. 원장으로 옮기면 원장반영 표시가 붙음.",
-   "path": "data/team/sponsor"
-  }
- },
  "page_files": [
   "xlsx.js",
   "calc.js",
   "draw.js",
   "ui.js",
   "index.html"
+ ],
+ "retired_datasets": [
+  "targets_new",
+  "stock_new",
+  "sponsor_new"
  ]
 }

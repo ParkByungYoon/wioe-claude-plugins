@@ -65,7 +65,6 @@
     <button class="w-tab" role="tab" type="button" data-tab="trend" aria-selected="false">매출 추이</button>
     <button class="w-tab" role="tab" type="button" data-tab="channels" aria-selected="false">채널·정산</button>
     <button class="w-tab" role="tab" type="button" data-tab="products" aria-selected="false">상품·재고</button>
-    <button class="w-tab" role="tab" type="button" data-tab="inputs" aria-selected="false">입력</button>
     <button class="w-tab" role="tab" type="button" data-tab="checks" aria-selected="false">데이터 점검</button>
   </nav>
 
@@ -120,6 +119,11 @@
       </tr></thead><tbody data-draw="ch_table"></tbody></table></div>
       <p class="w-note" style="margin-top:8px">수수료율·정산 주기는 MD PLAN 값이고, 그 달에 값이 없으면 가장 최근 달의 값을 씁니다. 실제 정산액은 쿠폰 부담·광고비에 따라 달라질 수 있어요.</p>
     </div>
+    <div class="w-card" id="targets-card">
+      <div class="w-row"><h2 class="w-h" style="margin:0">월 목표 (원장)</h2></div>
+      <p class="w-note" style="margin:4px 0 8px">원장 월목표 시트의 값이에요. 목표를 바꾸려면 Claude에게 "12월 W컨셉 목표 3천만 원으로 넣어줘"처럼 말하거나 원장 엑셀에 직접 입력한 뒤 "대시보드 갱신해줘"라고 하세요.</p>
+      <div class="w-tw" style="max-height:300px"><table class="w-t" data-source="targets_all" data-row-key="키"><thead><tr><th data-field="년월">년월</th><th data-field="목표그룹">판매처</th><th class="r" data-field="목표">목표</th><th class="r" data-field="수수료율">수수료율</th><th data-field="정산주기">정산 주기</th><th data-field="출처">출처</th></tr></thead><tbody data-draw="targets_table"></tbody></table></div>
+    </div>
     <div class="w-card" id="gm-card">
       <h2 class="w-h">최근 12개월 판매처별 주문금액</h2>
       <div class="w-tw"><table class="w-t" data-source="group_month" data-row-key="목표그룹"><thead><tr data-draw="gm_head"></tr></thead><tbody data-draw="gm_body"></tbody></table></div>
@@ -151,67 +155,6 @@
       <h2 class="w-h"><span data-draw="top_month">—</span> 상품 순위</h2>
       <div class="w-tw"><table class="w-t" data-source="month_products" data-row-key="상품명"><thead><tr><th data-field="순위">순위</th><th data-field="상품명">상품명</th><th class="r" data-field="수량">수량</th><th class="r" data-field="금액">주문금액</th><th class="r" data-field="비중(%)">비중(%)</th></tr></thead><tbody data-draw="top_table"></tbody></table></div>
     </div>
-  </section>
-
-  <section class="w-sec" id="inputs" data-sec hidden>
-    <p class="w-note">여기서 저장한 값은 바로 대시보드 숫자에 반영되고, 다음 발주서 정리나 대시보드 갱신 때 원장 엑셀로 옮겨져요. 원장 엑셀의 월목표·입고·협찬 시트에 직접 입력해도 됩니다. 저장하려면 이 대시보드의 편집 권한이 필요해요.</p>
-    <div class="w-card" id="form-target">
-      <h2 class="w-h">월 목표 입력</h2>
-      <p class="w-note">같은 달·판매처를 다시 입력하면 새 값으로 바뀝니다. 2026년 1~11월은 MD PLAN 엑셀 값이 원장에 들어가 있어요.</p>
-      <form class="w-form" id="f-target" style="margin-top:8px">
-        <label>년월<input name="ym" type="month" required></label>
-        <label>판매처<select class="dash-select" name="group" required>
-          <option value="">선택</option><option>공홈/국내</option><option>w컨셉</option><option>29CM</option><option>지그재그</option><option>무신사</option><option>퀸잇</option><option>바바더닷컴</option><option>더현대닷컴</option><option>시야쥬</option><option>하고</option><option>수주회</option><option>무신사테라스</option>
-        </select></label>
-        <label>목표 금액(원)<input name="target" type="number" min="0" step="1" required></label>
-        <label>수수료율(%)<input name="fee" type="number" min="0" max="100" step="0.1"></label>
-        <label>정산 주기<select class="dash-select" name="cycle"><option value="">미정</option><option>익월 10일</option><option>3일 마다</option></select></label>
-        <button class="w-btn" type="submit">저장</button>
-      </form>
-      <p class="w-msg w-ok" data-msg="f-target-ok" hidden>저장했어요.</p>
-      <p class="w-msg w-bad" data-msg="f-target-bad" hidden>년월, 판매처, 목표 금액을 입력해주세요.</p>
-      <p class="w-msg w-bad" data-msg="f-target-fail" hidden>저장되지 않았어요. 이 대시보드의 편집 권한이 필요해요.</p>
-      <h3 class="w-k" style="margin-top:12px">월 목표 전체</h3>
-      <div class="w-tw" style="max-height:300px"><table class="w-t" data-source="targets_all" data-row-key="키"><thead><tr><th data-field="년월">년월</th><th data-field="목표그룹">판매처</th><th class="r" data-field="목표">목표</th><th class="r" data-field="수수료율">수수료율</th><th data-field="정산주기">정산 주기</th><th data-field="출처">출처</th></tr></thead><tbody data-draw="targets_table"></tbody></table></div>
-    </div>
-    <div class="w-card" id="form-stock">
-      <h2 class="w-h">입고 입력</h2>
-      <p class="w-note">새 상품이면 판매가와 원가도 함께 입력해주세요. 상품명은 '상품명_색상_사이즈' 형식이에요 (예: Rinda Fur Half Coat_Ivory_FREE).</p>
-      <form class="w-form" id="f-stock" style="margin-top:8px">
-        <label>입고일<input name="date" type="date" required></label>
-        <label>상품명<input name="product" list="prod-list" required></label>
-        <label>시즌<input name="season" list="season-list" placeholder="26 Winter"></label>
-        <label>차수<input name="round" placeholder="2차"></label>
-        <label>수량<input name="qty" type="number" step="1" required></label>
-        <label>판매가(새 상품)<input name="price" type="number" min="0" step="1"></label>
-        <label>원가(새 상품)<input name="cost" type="number" min="0" step="1"></label>
-        <button class="w-btn" type="submit">저장</button>
-      </form>
-      <datalist id="prod-list" data-draw="prod_list" data-source="inventory"></datalist>
-      <datalist id="season-list" data-draw="season_list" data-source="seasons"></datalist>
-      <p class="w-msg w-ok" data-msg="f-stock-ok" hidden>저장했어요.</p>
-      <p class="w-msg w-bad" data-msg="f-stock-bad" hidden>입고일, 상품명, 수량을 입력해주세요.</p>
-      <p class="w-msg w-bad" data-msg="f-stock-fail" hidden>저장되지 않았어요. 이 대시보드의 편집 권한이 필요해요.</p>
-      <h3 class="w-k" style="margin-top:12px">원장에 아직 옮기지 않은 입고 입력</h3>
-      <div class="w-tw" style="max-height:300px"><table class="w-t" data-source="stock_new" data-row-key="id"><thead><tr><th data-field="입고일">입고일</th><th data-field="상품명">상품명</th><th data-field="시즌">시즌</th><th data-field="차수">차수</th><th class="r" data-field="수량">수량</th><th class="r" data-field="판매가">판매가</th><th class="r" data-field="원가">원가</th><th data-field="입력시각">입력시각</th><th></th></tr></thead><tbody data-draw="stock_table"></tbody></table></div>
-    </div>
-    <div class="w-card" id="form-sponsor">
-      <h2 class="w-h">협찬 입력</h2>
-      <form class="w-form" id="f-sponsor" style="margin-top:8px">
-        <label>일자<input name="date" type="date" required></label>
-        <label>상품명<input name="product" list="prod-list" required></label>
-        <label>수량<input name="qty" type="number" step="1" required></label>
-        <label>메모<input name="memo" placeholder="인플루언서, 촬영 등"></label>
-        <button class="w-btn" type="submit">저장</button>
-      </form>
-      <p class="w-msg w-ok" data-msg="f-sponsor-ok" hidden>저장했어요.</p>
-      <p class="w-msg w-bad" data-msg="f-sponsor-bad" hidden>일자, 상품명, 수량을 입력해주세요.</p>
-      <p class="w-msg w-bad" data-msg="f-sponsor-fail" hidden>저장되지 않았어요. 이 대시보드의 편집 권한이 필요해요.</p>
-      <h3 class="w-k" style="margin-top:12px">원장에 아직 옮기지 않은 협찬 입력</h3>
-      <div class="w-tw" style="max-height:300px"><table class="w-t" data-source="sponsor_new" data-row-key="id"><thead><tr><th data-field="일자">일자</th><th data-field="상품명">상품명</th><th class="r" data-field="수량">수량</th><th data-field="메모">메모</th><th data-field="입력시각">입력시각</th><th></th></tr></thead><tbody data-draw="sponsor_table"></tbody></table></div>
-    </div>
-    <p class="w-msg w-bad" id="del-fail" hidden>삭제되지 않았어요. 이 대시보드의 편집 권한이 필요해요.</p>
-    <div class="w-row"><span></span><button class="w-btn" data-export="inputs" type="button">입력 내역 엑셀로 받기</button></div>
   </section>
 
   <section class="w-sec" id="checks" data-sec hidden>

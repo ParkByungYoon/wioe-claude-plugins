@@ -82,6 +82,61 @@ def to_date(v):
             return None
 
 
+LOCKED_MSG = ('원장이 엑셀에서 열려 있어요. 엑셀에서 원장을 저장하고 닫은 뒤 다시 요청해주세요. '
+              '열어 둔 채로 고치면 나중에 엑셀에서 저장할 때 Claude가 고친 내용이 덮어써질 수 있어요.')
+CHANGED_MSG = ('미리보기를 만든 뒤 원장이 바뀌었어요 (엑셀에서 저장했거나 다른 작업이 있었어요). '
+               '엑셀에서 원장을 닫아주세요. 바뀐 원장으로 미리보기를 다시 만들어 확인받은 뒤 반영할게요. (원장은 그대로예요)')
+EXIT_LOCKED, EXIT_CHANGED = 4, 3
+
+
+def excel_open(path):
+    """엑셀(또는 LibreOffice)이 원장을 열고 있으면 같은 폴더에 잠금 파일이 생긴다."""
+    p = Path(path)
+    names = [f'~${p.name}', f'.~lock.{p.name}#']
+    if len(p.name) > 2:
+        names.append(f'~${p.name[2:]}')  # 엑셀은 긴 이름의 앞 두 글자를 바꿔 쓰기도 함
+    return any((p.parent / n).exists() for n in names)
+
+
+def file_hash(path):
+    import hashlib
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def guard(path, expected_hash=None):
+    """원장을 바꾸기 직전 확인: 엑셀에서 열려 있거나, 미리보기 이후 바뀌었으면 멈춘다."""
+    import sys
+    if excel_open(path):
+        print(LOCKED_MSG)
+        sys.exit(EXIT_LOCKED)
+    if expected_hash and file_hash(path) != expected_hash:
+        print(CHANGED_MSG)
+        sys.exit(EXIT_CHANGED)
+
+
+_FORMULA_OK = re.compile(r'^=[\d+\-*/(). ,]+$')
+
+
+def to_num(v):
+    """숫자 칸 읽기. 엑셀에 '=59000-17700'처럼 직접 넣은 수식은 계산해서 읽는다(저장 후 계산값이 없을 때 대비)."""
+    if v is None:
+        return None
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        return None if v != v else float(v)
+    s = str(v).strip().replace(',', '')
+    if not s:
+        return None
+    if s.startswith('=') and _FORMULA_OK.match(s):
+        try:
+            return float(eval(s[1:], {'__builtins__': {}}))
+        except Exception:
+            return None
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
 def ledger_path(folder):
     return Path(folder) / LEDGER_NAME
 
@@ -138,7 +193,7 @@ def append_rows(wb, sheet, rows):
                 cell.number_format = 'yyyy-mm-dd'
             if c == '주문번호':
                 cell.number_format = '@'
-    return len(rows)
+    return last
 
 
 def ledger_frames(path):
@@ -153,9 +208,26 @@ def ledger_frames(path):
         df['판매처'] = df['판매처'].map(clean)
         df['주문번호'] = df['주문번호'].map(lambda v: clean(v)[:-2] if clean(v).endswith('.0') else clean(v))
         df['상품명'] = df['상품명'].map(clean)
-        df['수량'] = pd.to_numeric(df['수량'], errors='coerce').fillna(0).astype(int)
-        df['금액'] = pd.to_numeric(df['금액'], errors='coerce').fillna(0).round().astype(int)
+        df['수량'] = df['수량'].map(to_num).fillna(0).astype(int)
+        df['금액'] = df['금액'].map(to_num).fillna(0).round().astype(int)
         out[name] = df
     for name in ['상품', '입고', '협찬', '월목표', '시즌시트대조', '업로드기록', '제외기록']:
         out[name] = read_sheet(path, name)
     return out
+
+
+def stock_table(L):
+    """상품별 현재고 = 총입고 − 판매 + 반품 + 취소 − 협찬 (대시보드와 같은 식)."""
+    from collections import defaultdict
+    t = defaultdict(lambda: {'입고': 0, '판매': 0, '반품': 0, '취소': 0, '협찬': 0})
+    for r in L['입고'].itertuples():
+        if clean(r.상품명):
+            t[clean(r.상품명)]['입고'] += int(to_num(r.수량) or 0)
+    for r in L['협찬'].itertuples():
+        if clean(r.상품명):
+            t[clean(r.상품명)]['협찬'] += int(to_num(r.수량) or 0)
+    for name, key in (('매출', '판매'), ('반품', '반품'), ('취소', '취소')):
+        for r in L[name].itertuples():
+            if r.상품명 in t:
+                t[r.상품명][key] += int(r.수량)
+    return {k: {**v, '현재고': v['입고'] - v['판매'] + v['반품'] + v['취소'] - v['협찬']} for k, v in t.items()}

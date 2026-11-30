@@ -63,16 +63,6 @@
   select('season_sel', 'seasons', '전체 시즌', '시즌', 'season');
   select('chk_sel', 'checks', '전체 구분', '구분', 'chk');
 
-  function datalist(name, id, key) {
-    dash.draw(name, (el) => {
-      const d = ready(id);
-      const vals = d.status === 'ok' ? [...new Set(d.data.map((r) => r[key]))].sort() : [];
-      el.replaceChildren(...vals.map((v) => { const o = document.createElement('option'); o.value = v; return o; }));
-    });
-  }
-  datalist('prod_list', 'inventory', '상품명');
-  datalist('season_list', 'seasons', '시즌');
-
   function bars(name, id, xKey, yKey, xFmt) {
     dash.draw(name, (el) => {
       const d = ready(id);
@@ -125,7 +115,7 @@
     dash.draw(name, (tb) => {
       const d = ready(id);
       tb.replaceChildren();
-      const msg = (t) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = cols.length + (opt.del ? 1 : 0); td.className = 'w-muted'; td.textContent = t; tr.append(td); tb.append(tr); };
+      const msg = (t) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = cols.length; td.className = 'w-muted'; td.textContent = t; tr.append(td); tb.append(tr); };
       if (d.status === 'loading') return msg('불러오는 중…');
       if (d.status !== 'ok') return msg(d.status === 'error' ? '불러오지 못했어요.' : '—');
       let rows = d.data;
@@ -142,12 +132,6 @@
           if (opt.tone) { const t = opt.tone(k, r); if (t) td.classList.add(t); }
           tr.append(td);
         }
-        if (opt.del) {
-          const td = document.createElement('td');
-          const b = document.createElement('button'); b.type = 'button'; b.className = 'w-x'; b.textContent = '삭제'; b.setAttribute('aria-label', '이 줄 삭제');
-          b.onclick = () => window.W.removeRow(opt.del, r.id);
-          td.append(b); tr.append(td);
-        }
         tb.append(tr);
       }
     });
@@ -161,8 +145,6 @@
   });
   table('top_table', 'month_products', [['순위', N0], ['상품명'], ['수량', N0, 1], ['금액', W1, 1], ['비중(%)', N1, 1]], { key: '상품명' });
   table('targets_table', 'targets_all', [['년월'], ['목표그룹'], ['목표', W1, 1], ['수수료율', (v) => num(v * 100, 1) + '%', 1], ['정산주기'], ['출처']], { key: '키' });
-  table('stock_table', 'stock_new', [['입고일'], ['상품명'], ['시즌'], ['차수'], ['수량', N0, 1], ['판매가', W1, 1], ['원가', W1, 1], ['입력시각', (v) => String(v).slice(0, 16).replace('T', ' ')]], { key: 'id', del: 'data/team/stock_in', filter: (r) => !r['원장반영'], empty: '원장에 아직 옮기지 않은 입고 입력이 없어요.' });
-  table('sponsor_table', 'sponsor_new', [['일자'], ['상품명'], ['수량', N0, 1], ['메모'], ['입력시각', (v) => String(v).slice(0, 16).replace('T', ' ')]], { key: 'id', del: 'data/team/sponsor', filter: (r) => !r['원장반영'], empty: '원장에 아직 옮기지 않은 협찬 입력이 없어요.' });
   table('chk_table', 'checks', [['번호'], ['구분'], ['대상'], ['내용'], ['건수', N0, 1]], { key: '번호', filter: (r) => !dash.params().chk || r['구분'] === dash.params().chk, empty: '확인할 항목이 없어요.' });
   table('imp_table', 'imports', [['일시'], ['작업'], ['파일'], ['매출', N0, 1], ['반품', N0, 1], ['취소', N0, 1], ['확인 필요', N0, 1], ['메모']], { key: '일시' });
 

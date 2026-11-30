@@ -10,7 +10,7 @@ from pathlib import Path
 import openpyxl
 
 sys.path.insert(0, str(Path(__file__).parent))
-from wioe_common import backup  # noqa: E402
+from wioe_common import backup, guard  # noqa: E402
 
 
 def main():
@@ -25,6 +25,7 @@ def main():
     if a.value is None:
         print('' if row is None else (ws.cell(row, 2).value or ''))
         return
+    guard(a.ledger)
     backup(a.ledger)
     if row is None:
         row = ws.max_row + 1
