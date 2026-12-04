@@ -57,8 +57,8 @@ def main():
 
     counts = {}
     counts['sales'] = dump('sales', led(L['매출']), '원장 매출 시트. 목표그룹은 설정_판매처 기준.')
-    counts['returns'] = dump('returns', led(L['반품']), '원장 반품 시트. 일자는 반품일.')
-    counts['cancels'] = dump('cancels', led(L['취소']), '원장 취소 시트. 일자는 취소일.')
+    counts['returns'] = dump('returns', led(L['반품']), '원장 반품 시트. 일자는 원래 주문일(기본, 설정_기타의 반품·취소 일자 기준).')
+    counts['cancels'] = dump('cancels', led(L['취소']), '원장 취소 시트. 일자는 원래 주문일(기본, 설정_기타의 반품·취소 일자 기준).')
     p = L['상품']
     counts['products'] = dump('products', [{'상품명': clean(r.상품명), '시즌': clean(r.시즌), '판매가': num(r.판매가, int), '원가': num(r.원가)} for r in p.itertuples() if clean(r.상품명)], '원장 상품 시트.')
     s = L['입고']

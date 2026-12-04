@@ -242,12 +242,14 @@ def main():
                 flags.append('지그재그: 쿠폰 사용 건이면 실결제액으로 금액 수정 필요 (발주서에 쿠폰 금액 없음)')
             if flags:
                 kind = 'flag'
-        items.append({**r, 'id': len(items) + 1, '구분': kind, '확인': flags, '기본 처리': default, '추천 상품명': sugg})
+        led = [x for x in led_orders.get((r['판매처'], order_key(r['주문번호'])), []) if x['상품명'] == r['상품명']] if existing else []
+        items.append({**r, 'id': len(items) + 1, '구분': kind, '확인': flags, '기본 처리': default, '추천 상품명': sugg,
+                      '원장 일자': led[0]['일자'] if led else '', '원장 금액': led[0]['금액'] if led else None})
 
     c = Counter(i['구분'] for i in items)
     d = Counter(i['기본 처리'] for i in items if i['구분'] not in ('existing', 'excluded'))
     review = {'만든 시각': dt.datetime.now().isoformat(timespec='seconds'), '원장': str(a.ledger), '원장 해시': file_hash(a.ledger),
-              '파일': files, '읽지 못한 파일': errors, 'items': items,
+              '반품·취소 일자 기준': clean(settings['other'].get('반품·취소 일자 기준')) or '주문일', '파일': files, '읽지 못한 파일': errors, 'items': items,
               '요약': {'전체 줄': len(items), '이미 원장에 있음': c['existing'], '전에 제외한 줄': c['excluded'], '새 주문(문제 없음)': c['new'], '확인 필요': c['flag'],
                      '기본: 추가': d['add'], '기본: 제외': d['skip'], '기본: 보류': d['hold'],
                      '추가될 금액(기본)': sum(i['금액'] or 0 for i in items if i['구분'] not in ('existing', 'excluded') and i['기본 처리'] == 'add')}}
