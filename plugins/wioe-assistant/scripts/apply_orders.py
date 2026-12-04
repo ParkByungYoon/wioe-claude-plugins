@@ -11,6 +11,7 @@ decisions.json 예:
   }
 }
 처리: add(매출 추가) / skip(넣지 않음, 제외기록에 남겨 다음부터 조용히 건너뜀) / hold(보류, 다음에도 다시 물음) / cancel(취소 기록 추가) / return(반품 기록 추가)
+  취소·반품의 금액은 원장 매출의 원래 줄 금액, 일자는 설정_기타 '반품·취소 일자 기준'(기본 주문일)을 따른다.
 결정이 없는 줄은 확인 목록의 '기본 처리'를 따른다. 이미 원장에 있는 줄은 cancel/return 결정이 있을 때만 바뀐다.
 """
 import argparse
@@ -50,9 +51,16 @@ def main():
             held.append(it)
             continue
         name = d.get('상품명') or it['상품명']
-        amount = d.get('금액', it['금액'])
+        claim = act in ('cancel', 'return')
+        # 취소·반품은 원장 매출의 원래 줄과 같은 금액, 일자는 설정(기본: 원래 주문일 — 기존 수기 기록과 같음)
+        amount = d.get('금액', it.get('원장 금액') if claim and it.get('원장 금액') is not None else it['금액'])
         qty = d.get('수량', it['수량'])
-        date = to_date(d.get('일자')) if d.get('일자') else (today if act in ('cancel', 'return') else to_date(it['일자']))
+        if d.get('일자'):
+            date = to_date(d.get('일자'))
+        elif claim:
+            date = today if review.get('반품·취소 일자 기준') == '처리일' else (to_date(it.get('원장 일자')) or to_date(it['일자']))
+        else:
+            date = to_date(it['일자'])
         if date is None or amount is None or qty is None or not it['판매처']:
             held.append(it)
             continue

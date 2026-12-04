@@ -2,7 +2,7 @@
  "dash/meta": {
   "title": "위오이 매출·재고 대시보드",
   "lang": "ko",
-  "pluginVersion": "0.2.0"
+  "pluginVersion": "0.3.0"
  },
  "dash/params": {
   "month": "",
@@ -21,12 +21,12 @@
   },
   "returns": {
    "title": "반품 기록",
-   "description": "원장 반품 시트. 일자는 반품일.",
+   "description": "원장 반품 시트. 일자는 원래 주문일(기본, 설정_기타의 반품·취소 일자 기준).",
    "schedule": "발주서 정리·대시보드 갱신 때 원장에서 다시 만듦"
   },
   "cancels": {
    "title": "취소 기록",
-   "description": "원장 취소 시트. 일자는 취소일.",
+   "description": "원장 취소 시트. 일자는 원래 주문일(기본, 설정_기타의 반품·취소 일자 기준).",
    "schedule": "발주서 정리·대시보드 갱신 때 원장에서 다시 만듦"
   },
   "products": {
