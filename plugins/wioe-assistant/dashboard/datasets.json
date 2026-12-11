@@ -2,7 +2,7 @@
  "dash/meta": {
   "title": "위오이 매출·재고 대시보드",
   "lang": "ko",
-  "pluginVersion": "0.3.0"
+  "pluginVersion": "0.4.0"
  },
  "dash/params": {
   "month": "",
@@ -58,12 +58,24 @@
    "title": "업로드 기록",
    "description": "원장 업로드기록 시트.",
    "schedule": "발주서 정리·대시보드 갱신 때 원장에서 다시 만듦"
+  },
+  "layout": {
+   "title": "대시보드 구성표",
+   "description": "추가 위젯(계산 방법 = 레시피)·추가 탭·숨긴 기본 카드·예외 요청. 원장 옆 대시보드_구성.json에서 만듦.",
+   "schedule": "대시보드 구성을 바꿀 때·대시보드 갱신 때 다시 만듦"
+  },
+  "glossary": {
+   "title": "용어집",
+   "description": "순매출·반품률·달성률·현재고·예상 소진율 같은 이름 붙은 계산 방법. 추가 위젯이 이 정의를 씀.",
+   "schedule": "대시보드 구성을 바꿀 때·대시보드 갱신 때 다시 만듦"
   }
  },
  "page_files": [
   "xlsx.js",
   "calc.js",
+  "recipe.js",
   "draw.js",
+  "widgets.js",
   "ui.js",
   "index.html"
  ],

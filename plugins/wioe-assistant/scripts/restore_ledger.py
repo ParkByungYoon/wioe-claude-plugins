@@ -28,10 +28,11 @@ def backups(ledger):
 
 
 def stamp(p):
-    s = p.stem.rsplit('_', 2)
+    import re
+    m = re.search(r'_(\d{8})_(\d{6})(?:_\d+)?$', p.stem)  # 같은 초의 두 번째 백업은 끝에 _2
     try:
-        return dt.datetime.strptime(s[-2] + s[-1], '%Y%m%d%H%M%S').strftime('%Y-%m-%d %H:%M:%S')
-    except (ValueError, IndexError):
+        return dt.datetime.strptime(m.group(1) + m.group(2), '%Y%m%d%H%M%S').strftime('%Y-%m-%d %H:%M:%S')
+    except (ValueError, AttributeError):
         return '?'
 
 

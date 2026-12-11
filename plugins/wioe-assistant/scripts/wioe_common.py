@@ -171,6 +171,10 @@ def backup(path):
     bdir.mkdir(exist_ok=True)
     stamp = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime('%Y%m%d_%H%M%S')
     dest = bdir / f'{path.stem}_{stamp}{path.suffix}'
+    n = 2
+    while dest.exists():  # 같은 초에 두 번 백업해도 덮어쓰지 않게
+        dest = bdir / f'{path.stem}_{stamp}_{n}{path.suffix}'
+        n += 1
     shutil.copy2(path, dest)
     return dest
 

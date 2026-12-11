@@ -10,4 +10,4 @@ description: 위오이 대시보드 갱신. 원장 엑셀을 직접 고친 뒤(�
 1. 원장(`위오이_원장.xlsx`)과 대시보드 slug(`set_setting.py --key "대시보드 slug"`로 읽기)를 찾는다. 대시보드가 없으면 처음 설정(wioe-setup)의 6번만 실행할지 묻는다.
 2. 원장이 엑셀에서 열려 있으면(같은 폴더에 `~$위오이_원장.xlsx`) "엑셀에서 원장을 저장하고 닫아주세요"라고 안내하고 기다린다. 저장하지 않은 변경은 반영되지 않는다.
 3. `references/dashboard.md`의 "갱신하기"를 끝까지 한다.
-4. 보고: 갱신 시각, 매출 합계(build_dashboard_data.py 출력의 sales_total)가 지난번과 다르면 전과 후. 실패한 단계가 있으면 어디까지 됐는지.
+4. 보고: 갱신 시각, 매출 합계(build_dashboard_data.py 출력의 sales_total)가 지난번과 다르면 전과 후. 실패한 단계가 있으면 어디까지 됐는지. 추가 위젯 점검(`dashboard_layout.py check`)에서 문제가 나온 위젯이 있으면 함께.

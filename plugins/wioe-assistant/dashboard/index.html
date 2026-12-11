@@ -40,6 +40,16 @@
 .w-msg{font-size:var(--cds-font-size-caption);margin:6px 0 0}
 .w-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0;line-height:1.6}
 .w-x{border:none;background:none;color:var(--color-fg-muted);cursor:pointer;font:inherit}
+.w-wrap [hidden]{display:none!important}
+.w-cw{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.w-cw:empty{display:none}
+.w-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.w-lg{display:inline-flex;align-items:center;gap:6px}.w-lg i{display:inline-block;width:10px;height:10px;border-radius:2px}
+.w-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:var(--cds-font-size-caption)}
+.w-cal-h{color:var(--color-fg-muted);text-align:center;padding:2px 0}
+.w-cal-d{border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:4px 6px;min-height:46px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.w-cal-d.is-on::before{content:'';position:absolute;inset:0;background:var(--w-cal-c);opacity:var(--w-cal-a,0);pointer-events:none}
+.w-cal-n{color:var(--color-fg-muted);position:relative}.w-cal-v{font-variant-numeric:tabular-nums;text-align:right;position:relative;white-space:nowrap}
 @media print{.w-tabs,.w-btn,.w-form{display:none}.w-sec{break-before:page}.w-tw{max-height:none;overflow:visible}}
 </style>
 <div class="w-wrap">
@@ -66,9 +76,11 @@
     <button class="w-tab" role="tab" type="button" data-tab="channels" aria-selected="false">채널·정산</button>
     <button class="w-tab" role="tab" type="button" data-tab="products" aria-selected="false">상품·재고</button>
     <button class="w-tab" role="tab" type="button" data-tab="checks" aria-selected="false">데이터 점검</button>
+    <span data-draw="user_tabs" data-source="layout" style="display:contents"></span>
   </nav>
 
   <section class="w-sec" id="home" data-sec>
+    <div class="w-cw" data-draw="cw_home_top" data-source="widget_rows"></div>
     <div class="w-alert" id="home-alert">
       <span><b>확인 필요 <span data-draw="check_count" data-source="check_summary" data-row="0" data-field="건수">—</span>건</b> <span class="w-muted">— 상품명 표기, 시즌 시트 차이, MD PLAN 실적 차이 등</span></span>
       <button class="w-btn" type="button" data-goto="checks">데이터 점검 보기</button>
@@ -89,6 +101,7 @@
       <p class="w-note">공홈/국내 = 자사몰 + ZVZO. 목표가 없는 판매처는 금액만 보여요.</p>
       <div data-draw="ach_bars" data-source="month_channels"></div>
     </div>
+    <div class="w-cw" data-draw="cw_home_bottom" data-source="widget_rows"></div>
   </section>
 
   <section class="w-sec" id="trend" data-sec hidden>
@@ -101,6 +114,7 @@
       </div>
       <button class="w-btn" data-export="trend" type="button">엑셀로 받기</button>
     </div>
+    <div class="w-cw" data-draw="cw_trend_top" data-source="widget_rows"></div>
     <div class="w-card" id="trend-chart-card">
       <h2 class="w-h">기간별 주문금액</h2>
       <div class="w-chart" data-draw="trend_chart" data-source="trend"></div>
@@ -109,10 +123,12 @@
       <h2 class="w-h">기간별 표</h2>
       <div class="w-tw"><table class="w-t" data-source="trend" data-row-key="기간"><thead><tr><th data-field="기간">기간</th><th data-field="시작일">시작일</th><th class="r" data-field="수량">수량</th><th class="r" data-field="금액">주문금액</th></tr></thead><tbody data-draw="trend_table"></tbody></table></div>
     </div>
+    <div class="w-cw" data-draw="cw_trend_bottom" data-source="widget_rows"></div>
   </section>
 
   <section class="w-sec" id="channels" data-sec hidden>
     <div class="w-row"><h2 class="w-h" style="margin:0">판매처별 실적과 예상 정산</h2><button class="w-btn" data-export="channels" type="button">엑셀로 받기</button></div>
+    <div class="w-cw" data-draw="cw_channels_top" data-source="widget_rows"></div>
     <div class="w-card" id="ch-table-card">
       <div class="w-tw"><table class="w-t" data-source="month_channels" data-row-key="목표그룹"><thead><tr>
         <th data-field="목표그룹">판매처</th><th class="r" data-field="주문금액">주문금액</th><th class="r" data-field="주문수량">수량</th><th class="r" data-field="취소금액">취소</th><th class="r" data-field="반품금액">반품</th><th class="r" data-field="순매출">순매출</th><th class="r" data-field="목표">목표</th><th class="r" data-field="달성률(%)">달성률(%)</th><th class="r" data-field="수수료율(%)">수수료(%)</th><th class="r" data-field="예상정산액">예상 정산액</th><th data-field="정산주기">정산 주기</th><th data-field="입금예정">입금 예정</th>
@@ -128,6 +144,7 @@
       <h2 class="w-h">최근 12개월 판매처별 주문금액</h2>
       <div class="w-tw"><table class="w-t" data-source="group_month" data-row-key="목표그룹"><thead><tr data-draw="gm_head"></tr></thead><tbody data-draw="gm_body"></tbody></table></div>
     </div>
+    <div class="w-cw" data-draw="cw_channels_bottom" data-source="widget_rows"></div>
   </section>
 
   <section class="w-sec" id="products" data-sec hidden>
@@ -139,6 +156,7 @@
       </div>
       <button class="w-btn" data-export="products" type="button">엑셀로 받기</button>
     </div>
+    <div class="w-cw" data-draw="cw_products_top" data-source="widget_rows"></div>
     <div class="w-grid" id="inv-kpis">
       <div class="w-card"><p class="w-k">보이는 상품 수</p><p class="w-v"><span data-draw="inv_n" data-source="inv_summary" data-row="0" data-field="상품수">—</span>개</p></div>
       <div class="w-card"><p class="w-k">현재고 합계</p><p class="w-v"><span data-draw="inv_stock" data-source="inv_summary" data-row="0" data-field="현재고합계">—</span>개</p></div>
@@ -155,6 +173,7 @@
       <h2 class="w-h"><span data-draw="top_month">—</span> 상품 순위</h2>
       <div class="w-tw"><table class="w-t" data-source="month_products" data-row-key="상품명"><thead><tr><th data-field="순위">순위</th><th data-field="상품명">상품명</th><th class="r" data-field="수량">수량</th><th class="r" data-field="금액">주문금액</th><th class="r" data-field="비중(%)">비중(%)</th></tr></thead><tbody data-draw="top_table"></tbody></table></div>
     </div>
+    <div class="w-cw" data-draw="cw_products_bottom" data-source="widget_rows"></div>
   </section>
 
   <section class="w-sec" id="checks" data-sec hidden>
@@ -162,6 +181,7 @@
       <div class="w-bar"><select class="dash-select" id="chk-sel" data-draw="chk_sel" data-source="checks" aria-label="점검 구분"></select></div>
       <button class="w-btn" data-export="checks" type="button">엑셀로 받기</button>
     </div>
+    <div class="w-cw" data-draw="cw_checks_top" data-source="widget_rows"></div>
     <div class="w-card" id="basis-card">
       <h2 class="w-h">매출 금액 기준 (확정 필요)</h2>
       <p class="w-note">지금 매출 기록은 판매처마다 금액 기준이 달라요. W컨셉은 쿠폰 적용 전 금액, 무신사·퀸잇은 쿠폰 적용 후 결제액, 지그재그는 쿠폰 건만 실결제액으로 고쳐 넣었고, 29CM은 쿠폰 적용 전 금액이에요. 대표님이 기준을 정하면 과거 기록까지 같은 기준으로 다시 계산합니다.</p>
@@ -170,13 +190,22 @@
       <h2 class="w-h">확인 필요 항목</h2>
       <div class="w-tw"><table class="w-t" data-source="checks" data-row-key="번호"><thead><tr><th data-field="번호">번호</th><th data-field="구분">구분</th><th data-field="대상">대상</th><th data-field="내용">내용</th><th class="r" data-field="건수">건수</th></tr></thead><tbody data-draw="chk_table"></tbody></table></div>
     </div>
+    <div class="w-card" id="exc-card">
+      <h2 class="w-h">예외 요청</h2>
+      <p class="w-note">대화로 대시보드를 구성할 때 계산 방법(레시피)으로 표현할 수 없어 따로 처리해야 하는 요청이에요. 원장에 없는 데이터가 필요한 요청은 원장 고치기로 데이터를 먼저 넣어요.</p>
+      <div class="w-tw" style="max-height:260px"><table class="w-t" data-source="layout" data-row-key="id"><thead><tr><th data-field="id">번호</th><th data-field="이름">요청</th><th data-field="설명">내용</th><th data-field="상태">상태</th></tr></thead><tbody data-draw="exc_table"></tbody></table></div>
+    </div>
     <div class="w-card" id="imp-card">
       <h2 class="w-h">업로드 기록</h2>
       <div class="w-tw"><table class="w-t" data-source="imports" data-row-key="일시"><thead><tr><th data-field="일시">일시</th><th data-field="작업">작업</th><th data-field="파일">파일</th><th class="r" data-field="매출">매출</th><th class="r" data-field="반품">반품</th><th class="r" data-field="취소">취소</th><th class="r" data-field="확인 필요">확인 필요</th><th data-field="메모">메모</th></tr></thead><tbody data-draw="imp_table"></tbody></table></div>
     </div>
+    <div class="w-cw" data-draw="cw_checks_bottom" data-source="widget_rows"></div>
   </section>
+  <div data-draw="user_sections" data-source="widget_rows" style="display:contents"></div>
 </div>
 <script src="calc.js"></script>
+<script src="recipe.js"></script>
 <script src="xlsx.js"></script>
 <script src="draw.js"></script>
+<script src="widgets.js"></script>
 <script src="ui.js"></script>

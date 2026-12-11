@@ -1,6 +1,6 @@
 {
   "name": "wioe-assistant",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "위오이 매출·재고 비서: 발주서와 반품·취소를 정리해 PC의 원장 엑셀에 쌓고, 매출·재고 대시보드를 갱신하고, 매출 질문에 답합니다.",
   "author": {
     "name": "위오이"

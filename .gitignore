@@ -3,3 +3,9 @@ __pycache__/
 .DS_Store
 *.xlsx
 *.json.bak
+
+# 레시피 시험 결과 (원장 데이터)
+tests/recipe/*_results.json
+tests/recipe/*_edge.json
+tests/recipe/recipes.json
+tests/recipe/edge.json

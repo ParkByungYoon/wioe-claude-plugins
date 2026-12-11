@@ -2,19 +2,25 @@
   const $$ = (s) => Array.from(document.querySelectorAll(s));
   function openTab(id) {
     const ids = $$('[data-sec]').map((s) => s.id);
-    if (!ids.includes(id)) id = 'home';
+    const btn = $$('[data-tab]').find((b) => b.dataset.tab === id);
+    if (!ids.includes(id) || (btn && btn.hidden)) id = 'home';
+    const prev = window.wTab;
+    window.wTab = id;
     $$('[data-sec]').forEach((s) => { s.hidden = s.id !== id; });
     $$('[data-tab]').forEach((b) => { const on = b.dataset.tab === id; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     dash.setLink(id);
+    if (/^t\d+$/.test(id) || /^t\d+$/.test(prev || '')) dash.draw('user_sections'); // 추가 탭은 열 때 그림
   }
+  window.wTab = 'home';
+  window.wOpenTab = openTab; // 추가 탭(widgets.js가 그림)에서도 씀
   $$('[data-tab]').forEach((b) => b.addEventListener('click', () => openTab(b.dataset.tab)));
   $$('[data-goto]').forEach((b) => b.addEventListener('click', () => openTab(b.dataset.goto)));
   const hash = (location.hash || '').replace('#', '');
   if (hash) openTab(hash);
 
   let printState = null;
-  window.addEventListener('beforeprint', () => { if (printState) return; printState = $$('[data-sec]').map((s) => [s, s.hidden]); printState.forEach(([s]) => { s.hidden = false; }); });
-  window.addEventListener('afterprint', () => { if (!printState) return; printState.forEach(([s, h]) => { s.hidden = h; }); printState = null; });
+  window.addEventListener('beforeprint', () => { if (printState) return; window.wPrinting = true; dash.draw('user_sections'); printState = $$('[data-sec]').map((s) => [s, s.hidden]); printState.forEach(([s]) => { s.hidden = false; }); });
+  window.addEventListener('afterprint', () => { if (!printState) return; window.wPrinting = false; printState.forEach(([s, h]) => { s.hidden = h; }); printState = null; dash.draw('user_sections'); });
 
   const p0 = dash.params();
   $$('#gran-sel').forEach((el) => { el.value = p0.gran || '월'; el.addEventListener('change', () => dash.setParams({ gran: el.value })); });
