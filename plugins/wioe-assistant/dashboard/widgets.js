@@ -89,12 +89,38 @@
     tip.style.left = x + 'px'; tip.style.top = Math.max(0, ev.clientY - b.top - 34) + 'px';
   }
   const color = (i) => dash.colors[i % dash.colors.length];
-  function legend(box, names) {
+  // 범례에서 끈 계열: 보는 사람마다 따로, 이 브라우저에 기억 (저장이 안 되는 곳에서는 이번에만)
+  const HKEY = 'wioe-legend-hidden';
+  const HIDE = (() => { try { return JSON.parse(localStorage.getItem(HKEY) || '{}') || {}; } catch (e) { return {}; } })();
+  const isOff = (w, n) => !!(w && HIDE[w.id] && HIDE[w.id].includes(keyText(n)));
+  function toggle(w, n) {
+    const k = keyText(n), cur = new Set(HIDE[w.id] || []);
+    if (cur.has(k)) cur.delete(k); else cur.add(k);
+    if (cur.size) HIDE[w.id] = [...cur]; else delete HIDE[w.id];
+    try { localStorage.setItem(HKEY, JSON.stringify(HIDE)); } catch (e) { /* 저장 못 해도 이번 화면에는 적용 */ }
+  }
+  function legend(box, names, w, redraw) {
     if (names.length < 2) return;
     const lg = el('div', 'w-legend');
-    names.forEach((n, i) => { const s = el('span', 'w-lg'); const dot = el('i'); dot.style.background = color(i); s.append(dot, document.createTextNode(keyText(n))); lg.append(s); });
+    const anyOff = names.some((n) => isOff(w, n));
+    names.forEach((n, i) => {
+      const off = isOff(w, n);
+      const b = el('button', 'w-lg' + (off ? ' is-off' : '')); b.type = 'button';
+      b.setAttribute('aria-pressed', off ? 'false' : 'true');
+      b.title = off ? '눌러서 다시 보기' : '눌러서 숨기기';
+      const dot = el('i'); dot.style.background = color(i);
+      b.append(dot, document.createTextNode(keyText(n)));
+      if (w && redraw) b.addEventListener('click', () => { toggle(w, n); redraw(); });
+      lg.append(b);
+    });
+    if (anyOff && w && redraw) {
+      const all = el('button', 'w-lg w-lg-all', '모두 보기'); all.type = 'button';
+      all.addEventListener('click', () => { delete HIDE[w.id]; try { localStorage.setItem(HKEY, JSON.stringify(HIDE)); } catch (e) { /* 이번에만 */ } redraw(); });
+      lg.append(all);
+    }
     box.append(lg);
   }
+  const allOffNote = (box) => box.append(note('모든 항목을 숨겼어요. 아래 이름을 눌러 다시 보세요.'));
   const keyText = (v) => (v === null || v === undefined || v === '' ? '(빈 값)' : String(v));
   const xLabel = (v) => { const s = keyText(v); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.slice(5) : /^\d{4}-\d{2}$/.test(s) ? `${s.slice(2, 4)}.${s.slice(5)}` : s.length > 14 ? s.slice(0, 13) + '…' : s; };
   function measure(svg, texts) {
@@ -173,12 +199,14 @@
     t.append(thead, tb); wrap.append(t); box.append(wrap);
     if (res.rows.length > 1000) box.append(note(`처음 1,000줄만 보여요 (모두 ${res.rows.length.toLocaleString('ko-KR')}줄)`));
   };
-  CH['꺾은선'] = (box, res, show) => {
+  CH['꺾은선'] = (box, res, show, w, redraw) => {
     const { x, s } = seriesSplit(res), v = pickValue(res, show);
     const xs = uniq(res.rows.map((r) => r[x])).sort();
     const names = s ? uniq(res.rows.map((r) => r[s])) : [v];
+    const on = s ? names.filter((n) => !isOff(w, n)) : names;
+    if (!on.length) { allOffNote(box); legend(box, names, w, redraw); return; }
     const { svg, W0, H } = frame(box, `${v}의 ${x}별 추이`);
-    const vals = res.rows.map((r) => r[v]).filter(isNum);
+    const vals = res.rows.filter((r) => !s || on.includes(r[s])).map((r) => r[v]).filter(isNum);
     const y = d3.scaleLinear().domain([Math.min(0, d3.min(vals) || 0), d3.max(vals) || 1]).nice().range([H - 26, 10]);
     const ml = measure(svg, y.ticks(4).map(short)) + 10;
     const xp = d3.scalePoint().domain(xs).range([ml + 6, W0 - Math.max(10, measure(svg, [xLabel(xs[xs.length - 1])]) / 2 + 4)]);
@@ -186,12 +214,13 @@
     xAxisBand(svg, xp, H, xs);
     const tip = tooltip(box);
     names.forEach((n, i) => {
+      if (!on.includes(n)) return;
       const pts = res.rows.filter((r) => (s ? r[s] === n : true) && isNum(r[v])).sort((a, b) => (a[x] < b[x] ? -1 : 1));
       svg.append('path').datum(pts).attr('fill', 'none').attr('stroke-width', 2).style('stroke', color(i)).attr('d', d3.line().x((r) => xp(r[x])).y((r) => y(r[v])));
       svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx', (r) => xp(r[x])).attr('cy', (r) => y(r[v])).attr('r', 3).style('fill', color(i))
         .on('mousemove', (ev, r) => showTip(tip, box, ev, `${s ? r[s] + ' · ' : ''}${r[x]} · ${fmtVal(r[v], colFormat(v, show))}${UNIT[colFormat(v, show)]}`)).on('mouseleave', () => { tip.hidden = true; });
     });
-    legend(box, s ? names : []);
+    legend(box, s ? names : [], w, redraw);
   };
   function barsCommon(box, res, show, mode) {
     const { x, s } = seriesSplit(res);
@@ -239,27 +268,29 @@
       g.append('text').attr('x', xl(Math.max(0, val)) + 4).attr('y', yb(k) + yb.bandwidth() / 2).attr('dy', '0.35em').text(fmtVal(val, f));
     });
   };
-  function multiBars(box, res, show, stacked) {
+  function multiBars(box, res, show, stacked, w, redraw) {
     const { x, xs, names, get } = barsCommon(box, res, show, 'multi');
     const f = colFormat(names.length && show['값들'] ? names[0] : pickValue(res, show), show);
+    const on = names.filter((n) => !isOff(w, n));
+    if (!on.length) { allOffNote(box); legend(box, names, w, redraw); return; }
     const { svg, W0, H } = frame(box, `${x}별 ${stacked ? '누적' : '묶은'} 막대 차트`);
     let max = 0, min = 0;
     for (const k of xs) {
-      const vs = names.map((n) => get(k, n)).filter(isNum);
+      const vs = on.map((n) => get(k, n)).filter(isNum);
       if (stacked) { max = Math.max(max, vs.filter((q) => q > 0).reduce((a, b) => a + b, 0)); min = Math.min(min, vs.filter((q) => q < 0).reduce((a, b) => a + b, 0)); }
       else { max = Math.max(max, ...vs, 0); min = Math.min(min, ...vs, 0); }
     }
     const y = d3.scaleLinear().domain([min, max || 1]).nice().range([H - 26, 10]);
     const ml = measure(svg, y.ticks(4).map(short)) + 10;
     const xb = d3.scaleBand().domain(xs).range([ml, W0 - 6]).padding(0.2);
-    const inner = d3.scaleBand().domain(names.map(String)).range([0, xb.bandwidth()]).padding(0.08);
+    const inner = d3.scaleBand().domain(on.map(String)).range([0, xb.bandwidth()]).padding(0.08);
     yAxis(svg, y, ml, W0); xAxisBand(svg, xb, H, xs);
     const tip = tooltip(box);
     for (const k of xs) {
       let up = 0, down = 0;
       names.forEach((n, i) => {
         const val = get(k, n);
-        if (!isNum(val)) return;
+        if (!isNum(val) || !on.includes(n)) return;
         let y0, y1, xx, ww;
         if (stacked) { if (val >= 0) { y0 = up; up += val; y1 = up; } else { y0 = down; down += val; y1 = down; } xx = xb(k); ww = xb.bandwidth(); }
         else { y0 = 0; y1 = val; xx = xb(k) + inner(String(n)); ww = inner.bandwidth(); }
@@ -267,13 +298,15 @@
           .on('mousemove', (ev) => showTip(tip, box, ev, `${k} · ${n} · ${fmtVal(val, show['값들'] ? colFormat(n, show) : f)}${UNIT[show['값들'] ? colFormat(n, show) : f]}`)).on('mouseleave', () => { tip.hidden = true; });
       });
     }
-    legend(box, names);
+    legend(box, names, w, redraw);
   }
-  CH['누적 막대'] = (box, res, show) => multiBars(box, res, show, true);
-  CH['묶은 막대'] = (box, res, show) => multiBars(box, res, show, false);
-  CH['막대 + 선'] = (box, res, show) => {
+  CH['누적 막대'] = (box, res, show, w, redraw) => multiBars(box, res, show, true, w, redraw);
+  CH['묶은 막대'] = (box, res, show, w, redraw) => multiBars(box, res, show, false, w, redraw);
+  CH['막대 + 선'] = (box, res, show, w, redraw) => {
     const { x, xs, get } = barsCommon(box, res, show, 'single');
     const bv = pickValue(res, show), lv = show['선'], bf = colFormat(bv, show), lf = colFormat(lv, show);
+    const bOn = !isOff(w, bv), lOn = !isOff(w, lv);
+    if (!bOn && !lOn) { allOffNote(box); legend(box, [bv, lv], w, redraw); return; }
     const lget = (k) => { const r = res.rows.find((q) => q[x] === k); return r ? r[lv] : null; };
     const { svg, W0, H } = frame(box, `${x}별 ${bv} 막대와 ${lv} 선`);
     const bvals = xs.map((k) => get(k, bv)).filter(isNum), lvals = xs.map(lget).filter(isNum);
@@ -284,12 +317,12 @@
     yAxis(svg, y, ml, W0 - mr + 8); yAxis(svg, y2, ml, W0, mr);
     xAxisBand(svg, xb, H, xs);
     const tip = tooltip(box);
-    const ok = xs.filter((k) => isNum(get(k, bv)));
+    const ok = bOn ? xs.filter((k) => isNum(get(k, bv))) : [];
     svg.append('g').selectAll('rect').data(ok).join('rect').attr('x', (k) => xb(k)).attr('width', xb.bandwidth()).attr('y', (k) => y(Math.max(0, get(k, bv)))).attr('height', (k) => Math.abs(y(get(k, bv)) - y(0))).style('fill', color(0))
       .on('mousemove', (ev, k) => showTip(tip, box, ev, `${k} · ${bv} ${fmtVal(get(k, bv), bf)}${UNIT[bf]} · ${lv} ${fmtVal(lget(k), lf)}${UNIT[lf]}`)).on('mouseleave', () => { tip.hidden = true; });
-    const pts = xs.filter((k) => isNum(lget(k)));
-    svg.append('path').datum(pts).attr('fill', 'none').attr('stroke-width', 2).style('stroke', color(1)).attr('d', d3.line().x((k) => xb(k) + xb.bandwidth() / 2).y((k) => y2(lget(k))));
-    legend(box, [bv, lv]);
+    const pts = lOn ? xs.filter((k) => isNum(lget(k))) : [];
+    if (pts.length) svg.append('path').datum(pts).attr('fill', 'none').attr('stroke-width', 2).style('stroke', color(1)).attr('d', d3.line().x((k) => xb(k) + xb.bandwidth() / 2).y((k) => y2(lget(k))));
+    legend(box, [bv, lv], w, redraw);
   };
   CH['진행 막대'] = (box, res, show, w) => {
     const { x } = seriesSplit(res), v = pickValue(res, show), f = colFormat(v, show);
@@ -369,7 +402,11 @@
     if (!res.rows.length) { box.append(note('이 조건에 해당하는 기록이 없어요.')); return c; }
     const show = parse(w['표시'], {});
     const fn = CH[w['차트']] || CH['표'];
-    try { fn(box, res, show, w); } catch (e) { box.replaceChildren(note(`이 위젯을 그리지 못했어요: ${e.message}`, 'w-note w-bad')); }
+    const draw = () => {
+      box.replaceChildren();
+      try { fn(box, res, show, w, draw); } catch (e) { box.replaceChildren(note(`이 위젯을 그리지 못했어요: ${e.message}`, 'w-note w-bad')); }
+    };
+    draw();
     return c;
   }
   function layoutRows() { const d = dash.data('layout'); return d.status === 'ok' && Array.isArray(d.data) ? d.data : []; }
